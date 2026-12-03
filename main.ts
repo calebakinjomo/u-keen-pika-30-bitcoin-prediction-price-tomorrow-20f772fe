@@ -8,7 +8,7 @@
 // immediate widespread threat, and spot Bitcoin ETFs took in $190M on
 // Wednesday (IBIT +$221.5M), ending a 10-session, $4.18B outflow streak.
 // The call: forced selling exhausts, dip buyers lift price part-way back.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const ENTRY =
   "Bitcoin closes Saturday, Dec 6 at $54,900. Today's 11% crash to $52,200 was a quantum-scare panic: $1.8B in longs liquidated, yet agencies said no immediate threat and ETFs took in $190M. Forced selling exhausts; dip buyers lift it to $55,000. Wrong if it closes below $52,200.";
@@ -22,4 +22,12 @@ if (!ENTRY.includes("$54,900")) {
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", ENTRY, "utf8");
+
+// Round-trip check: what landed on disk must be the entry, byte-for-byte.
+const written = readFileSync("/output/entry.txt", "utf8");
+if (written !== ENTRY) {
+  throw new Error(
+    `round-trip mismatch: wrote ${ENTRY.length} chars, read back ${written.length}`,
+  );
+}
 console.log(`wrote /output/entry.txt (${ENTRY.length} chars)`);
